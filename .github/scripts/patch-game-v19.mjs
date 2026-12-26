@@ -40,6 +40,66 @@ if (jsCandidates.length !== 1) {
 
 let [jsFile, source] = jsCandidates[0];
 
+// A second cycle starts only when the third ending's own reset is confirmed.
+// Keep that choice through a reload of the registration screen, then save the
+// active cycle as before. A legacy residue alone cannot start another cycle.
+source = replaceExact(
+  source,
+  'N="slide-fourteen-analyst-residue-v1",',
+  "",
+  1,
+  "remove the persistent second-cycle unlock",
+);
+source = replaceExact(
+  source,
+  'function _(){window.confirm(y("清除本机保存的全部观测记录并重新登记？已写回的联合复原状态将无法恢复。",n))&&(window.localStorage.removeItem(A),t({...I,cycle:"A17-DUPLICATE"===window.localStorage.getItem(N)?2:1}),h(!1),m(""),p(""),f(!1),O({}),k({}))}',
+  'function _(e=!1){if(window.confirm(y("清除本机保存的全部观测记录并重新登记？已写回的联合复原状态将无法恢复。",n))){let freshSave=!0===e?{...I,cycle:2,pendingCycleTwo:!0}:I;window.localStorage.setItem(A,JSON.stringify(freshSave)),t(freshSave),h(!1),m(""),p(""),f(!1),O({}),k({})}}',
+  1,
+  "save the cycle selected by the reset action",
+);
+source = replaceExact(
+  source,
+  'let n=window.localStorage.getItem(A),r="A17-DUPLICATE"===window.localStorage.getItem(N);if(n){let e=JSON.parse(n);"delegate"!==e.ending||r||window.localStorage.setItem(N,"A17-DUPLICATE");let a={...I,...e,cycle:e.cycle||(r||"delegate"===e.ending?2:1)};t(a),h(a.phase>0)}else r&&t({...I,cycle:2})',
+  'let n=window.localStorage.getItem(A);if(n){let e=JSON.parse(n),a={...I,...e,cycle:e.phase>0?e.cycle||I.cycle:!0===e.pendingCycleTwo?2:I.cycle};t(a),h(a.phase>0)}',
+  1,
+  "restore active saves and explicit pending second cycles",
+);
+source = replaceExact(
+  source,
+  'onClick:_,children:"建立新的观测员档案"',
+  'onClick:()=>_(),children:"建立新的观测员档案"',
+  1,
+  "start a first cycle from the resume screen",
+);
+source = replaceExact(
+  source,
+  'onClick:_,children:"清除本机记录"',
+  'onClick:()=>_(),children:"清除本机记录"',
+  1,
+  "start a first cycle from the archive footer",
+);
+source = replaceExact(
+  source,
+  'onSubmit:function(e){e.preventDefault(),d.trim()&&u.trim()&&g&&t({...I,phase:1,cycle:"A17-DUPLICATE"===window.localStorage.getItem(N)?2:1,observer:',
+  'onSubmit:function(event){event.preventDefault(),d.trim()&&u.trim()&&g&&t({...I,phase:1,cycle:e.cycle,observer:',
+  1,
+  "register the cycle selected for this new file",
+);
+source = replaceExact(
+  source,
+  'onReset:_});',
+  'onReset:()=>_("delegate"===e.ending)});',
+  1,
+  "allow the third ending to start a second cycle",
+);
+source = replaceExact(
+  source,
+  'onChooseEnding:function(e){"delegate"===e&&window.localStorage.setItem(N,"A17-DUPLICATE"),q({ending:e})}',
+  'onChooseEnding:e=>q({ending:e})',
+  1,
+  "record the chosen ending without unlocking the outside reset",
+);
+
 source = replaceExact(
   source,
   "warningDismissed:!1,cycle:1",
